@@ -1,0 +1,189 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>NevUp Coach Demo</title>
+    <style>
+      body { background:#0b1630;color:#cfe8ff;font-family:monospace; padding:20px }
+      .panel { background:#071226;padding:16px;border-radius:8px }
+      select, button { padding:8px;margin:6px }
+      #stream { white-space:pre-wrap; border:1px solid #234; padding:12px; height:200px; overflow:auto }
+      .tag { display:inline-block; padding:4px 8px; background:#7c1b1b;color:#fff;border-radius:4px;margin:4px }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+      <h2>NevUp - Coaching Demo</h2>
+      <div>
+        <label>Trader: </label>
+        <select id="traderSelect"></select>
+        <label>Session: </label>
+        <select id="sessionSelect"></select>
+        <button id="generate">Generate Coaching</button>
+      </div>
+      <div style="margin-top:12px">
+        <div id="tags"></div>
+        <div id="stream"></div>
+        <div id="explain" style="margin-top:12px; white-space:pre-wrap; border:1px solid #234; padding:12px; height:200px; overflow:auto"></div>
+      </div>
+      <div style="margin-top:12px">
+        <button id="auditBtn">Audit last refs</button>
+        <pre id="auditOut"></pre>
+      </div>
+    </div>
+
+    <script>
+      // This frontend is a simple demo that expects the ingestion to have run.
+      async function loadTraders(){
+        // read vector_store.json to populate traders
+        const resp = await fetch('/vector_store.json').catch(()=>null)
+        if(!resp) return
+        const j = await resp.json()
+        const sel = document.getElementById('traderSelect')
+        const traders = [...new Set(j.data.map(d=>d.trader_id))]
+        traders.forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t; sel.appendChild(o) })
+        sel.onchange = loadSessions
+        loadSessions()
+      }
+
+      async function loadSessions(){
+        const t = document.getElementById('traderSelect').value
+        const resp = await fetch('/vector_store.json')
+        const j = await resp.json()
+        const sess = j.data.filter(d=>d.trader_id===t)
+        const ssel = document.getElementById('sessionSelect')
+        ssel.innerHTML = ''
+        sess.forEach(s=>{ const o=document.createElement('option'); o.value=s.session_id; o.textContent=s.session_id; ssel.appendChild(o) })
+      }
+
+      // safe stringify helper to avoid errors if JSON is shadowed
+      function safeStringify(obj){
+        try{ return JSON.stringify(obj, null, 2) }catch(e){
+          try{ return String(obj) }catch(e2){ return '[unserializable]' }
+        }
+      }
+
+      // expose last refs globally for the audit button
+      window.__nevup_last_refs = null
+      window.__nevup_last_audit = null
+
+      document.getElementById('auditBtn').onclick = async ()=>{
+        const out = document.getElementById('auditOut')
+        const trader = document.getElementById('traderSelect').value
+        const session = document.getElementById('sessionSelect').value
+        if(window.__nevup_last_audit){
+          out.textContent = safeStringify(window.__nevup_last_audit)
+          return
+        }
+        if(!window.__nevup_last_refs){
+          out.textContent = 'No references available to audit.'
+          return
+        }
+        try{
+          const auditResp = await fetch('/audit', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ trader_id: trader, session_id: session, references: window.__nevup_last_refs }) })
+          const auditJson = await auditResp.json()
+          window.__nevup_last_audit = auditJson
+          out.textContent = safeStringify(auditJson)
+        }catch(e){
+          out.textContent = 'Audit request failed: '+(e.message||e)
+        }
+      }
+
+      document.getElementById('generate').onclick = async ()=>{
+        const trader = document.getElementById('traderSelect').value
+        // get trades for session via /memory/{trader}/context for demo
+        const ctx = await fetch(`/memory/${encodeURIComponent(trader)}/context`).then(r=>r.json())
+        document.getElementById('tags').innerHTML = ctx.patternIds.map(p=>`<span class='tag'>${p}</span>`).join(' ')
+
+        // POST selected trader+session so the backend analyzes the whole session
+        const session = document.getElementById('sessionSelect').value
+        if(!trader || !session){
+          document.getElementById('stream').textContent = JSON.stringify({error: 'missing trader or session selection'})
+          return
+        }
+        const streamDiv = document.getElementById('stream')
+        streamDiv.textContent = ''
+        const res = await fetch('/session/events', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ trader_id: trader, session_id: session }) })
+        if(!res.ok){
+          const txt = await res.text()
+          streamDiv.textContent = txt
+          return
+        }
+        const reader = res.body.getReader()
+        const decoder = new TextDecoder()
+        let lastRefs = null
+        while(true){
+          const {done, value} = await reader.read()
+          if(done) break
+          const chunk = decoder.decode(value)
+          // handle SSE-style 'data: ' prefix which may be present
+          const cleaned = chunk.replace(/data: /g, '')
+          streamDiv.textContent += cleaned
+          streamDiv.scrollTop = streamDiv.scrollHeight
+
+          // detect audit-ready marker
+          const auditIdx = cleaned.indexOf('[AUDIT_READY]')
+          if(auditIdx !== -1){
+            try{
+              const jsonPart = cleaned.slice(auditIdx + '[AUDIT_READY]'.length).trim()
+              const parsed = JSON.parse(jsonPart)
+              if(Array.isArray(parsed)){
+                lastRefs = parsed.map(id => ({ id, found: true }))
+              }else{
+                lastRefs = parsed.references || []
+              }
+              // persist globally for manual audit button
+              window.__nevup_last_refs = lastRefs
+              // auto-call audit and show results
+              let auditJson = null
+              try{
+                const auditResp = await fetch('/audit', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ trader_id: trader, session_id: session, references: lastRefs }) })
+                auditJson = await auditResp.json()
+                window.__nevup_last_audit = auditJson
+                document.getElementById('auditOut').textContent = safeStringify(auditJson)
+              }catch(ae){
+                document.getElementById('auditOut').textContent = 'Audit request failed: '+(ae.message||ae)
+              }
+              // automatically request Gemini explanations for the referenced IDs
+              (async ()=>{
+                try{
+                  const explainDiv = document.getElementById('explain')
+                  explainDiv.textContent = 'Requesting detailed explanations...'
+                  const explResp = await fetch('/session/explain', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ trader_id: trader, session_id: session }) })
+                  if(!explResp.ok){
+                    explainDiv.textContent = 'Explain request failed: ' + await explResp.text()
+                    return
+                  }
+                  explainDiv.textContent = ''
+                  const r = explResp.body.getReader()
+                  const d = new TextDecoder()
+                  while(true){
+                    const {done: ed, value: ev} = await r.read()
+                    if(ed) break
+                    const piece = d.decode(ev)
+                    const cleaned2 = piece
+                      .split('\n')
+                      .filter(line => line.startsWith('data: '))
+                      .map(line => line.slice(6))
+                      .filter(line => !line.startsWith('[AUDIT_READY]'))
+                      .join('\n')
+                    if(cleaned2){
+                      explainDiv.textContent += cleaned2 + '\n'
+                    }
+                    explainDiv.scrollTop = explainDiv.scrollHeight
+                  }
+                }catch(ex){
+                  document.getElementById('explain').textContent = 'Explain error: ' + (ex.message||ex)
+                }
+              })()
+            }catch(e){
+              document.getElementById('auditOut').textContent = 'Audit parse error: '+(e.message||e)
+            }
+          }
+        }
+      }
+
+      loadTraders()
+    </script>
+  </body>
+</html>

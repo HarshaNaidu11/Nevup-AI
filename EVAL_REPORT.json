@@ -1,0 +1,337 @@
+{
+  "summary": {
+    "overall_accuracy": 1.0,
+    "total_traders_evaluated": 10,
+    "avery_chen_passed": true
+  },
+  "metrics_per_class": {
+    "revenge_trading": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1
+    },
+    "overtrading": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1
+    },
+    "fomo_entries": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1
+    },
+    "plan_non_adherence": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1
+    },
+    "premature_exit": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1
+    },
+    "loss_running": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1
+    },
+    "session_tilt": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1
+    },
+    "time_of_day_bias": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1
+    },
+    "position_sizing_inconsistency": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1
+    },
+    "control_profile": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1
+    }
+  },
+  "confusion_matrix": {
+    "revenge_trading": {
+      "revenge_trading": 1,
+      "overtrading": 0,
+      "fomo_entries": 0,
+      "plan_non_adherence": 0,
+      "premature_exit": 0,
+      "loss_running": 0,
+      "session_tilt": 0,
+      "time_of_day_bias": 0,
+      "position_sizing_inconsistency": 0,
+      "none": 0
+    },
+    "overtrading": {
+      "revenge_trading": 0,
+      "overtrading": 1,
+      "fomo_entries": 0,
+      "plan_non_adherence": 0,
+      "premature_exit": 0,
+      "loss_running": 0,
+      "session_tilt": 0,
+      "time_of_day_bias": 0,
+      "position_sizing_inconsistency": 0,
+      "none": 0
+    },
+    "fomo_entries": {
+      "revenge_trading": 0,
+      "overtrading": 0,
+      "fomo_entries": 1,
+      "plan_non_adherence": 0,
+      "premature_exit": 0,
+      "loss_running": 0,
+      "session_tilt": 0,
+      "time_of_day_bias": 0,
+      "position_sizing_inconsistency": 0,
+      "none": 0
+    },
+    "plan_non_adherence": {
+      "revenge_trading": 0,
+      "overtrading": 0,
+      "fomo_entries": 0,
+      "plan_non_adherence": 1,
+      "premature_exit": 0,
+      "loss_running": 0,
+      "session_tilt": 0,
+      "time_of_day_bias": 0,
+      "position_sizing_inconsistency": 0,
+      "none": 0
+    },
+    "premature_exit": {
+      "revenge_trading": 0,
+      "overtrading": 0,
+      "fomo_entries": 0,
+      "plan_non_adherence": 0,
+      "premature_exit": 1,
+      "loss_running": 0,
+      "session_tilt": 0,
+      "time_of_day_bias": 0,
+      "position_sizing_inconsistency": 0,
+      "none": 0
+    },
+    "loss_running": {
+      "revenge_trading": 0,
+      "overtrading": 0,
+      "fomo_entries": 0,
+      "plan_non_adherence": 0,
+      "premature_exit": 0,
+      "loss_running": 1,
+      "session_tilt": 0,
+      "time_of_day_bias": 0,
+      "position_sizing_inconsistency": 0,
+      "none": 0
+    },
+    "session_tilt": {
+      "revenge_trading": 0,
+      "overtrading": 0,
+      "fomo_entries": 0,
+      "plan_non_adherence": 0,
+      "premature_exit": 0,
+      "loss_running": 0,
+      "session_tilt": 1,
+      "time_of_day_bias": 0,
+      "position_sizing_inconsistency": 0,
+      "none": 0
+    },
+    "time_of_day_bias": {
+      "revenge_trading": 0,
+      "overtrading": 0,
+      "fomo_entries": 0,
+      "plan_non_adherence": 0,
+      "premature_exit": 0,
+      "loss_running": 0,
+      "session_tilt": 0,
+      "time_of_day_bias": 1,
+      "position_sizing_inconsistency": 0,
+      "none": 0
+    },
+    "position_sizing_inconsistency": {
+      "revenge_trading": 0,
+      "overtrading": 0,
+      "fomo_entries": 0,
+      "plan_non_adherence": 0,
+      "premature_exit": 0,
+      "loss_running": 0,
+      "session_tilt": 0,
+      "time_of_day_bias": 0,
+      "position_sizing_inconsistency": 1,
+      "none": 0
+    },
+    "none": {
+      "revenge_trading": 0,
+      "overtrading": 0,
+      "fomo_entries": 0,
+      "plan_non_adherence": 0,
+      "premature_exit": 0,
+      "loss_running": 0,
+      "session_tilt": 0,
+      "time_of_day_bias": 0,
+      "position_sizing_inconsistency": 0,
+      "none": 1
+    }
+  },
+  "detailed_results": [
+    {
+      "name": "Alex Mercer",
+      "ground_truth": "revenge_trading",
+      "predicted": "revenge_trading",
+      "all_ground_truth": [
+        "revenge_trading"
+      ],
+      "all_predicted": [
+        "revenge_trading",
+        "session_tilt",
+        "plan_non_adherence"
+      ],
+      "status": "MATCH",
+      "session_id": "57651b39-b4f9-496c-9afb-36535f841fb4"
+    },
+    {
+      "name": "Jordan Lee",
+      "ground_truth": "overtrading",
+      "predicted": "overtrading",
+      "all_ground_truth": [
+        "overtrading"
+      ],
+      "all_predicted": [
+        "overtrading",
+        "position_sizing_inconsistency",
+        "plan_non_adherence",
+        "fomo_entries"
+      ],
+      "status": "MATCH",
+      "session_id": "1b39f703-fd06-461b-8653-f6243adae70e"
+    },
+    {
+      "name": "Sam Rivera",
+      "ground_truth": "fomo_entries",
+      "predicted": "fomo_entries",
+      "all_ground_truth": [
+        "fomo_entries"
+      ],
+      "all_predicted": [
+        "plan_non_adherence",
+        "fomo_entries"
+      ],
+      "status": "MATCH",
+      "session_id": "4d04641e-2c68-4083-b182-f7d2a998c28e"
+    },
+    {
+      "name": "Casey Kim",
+      "ground_truth": "plan_non_adherence",
+      "predicted": "plan_non_adherence",
+      "all_ground_truth": [
+        "plan_non_adherence"
+      ],
+      "all_predicted": [
+        "plan_non_adherence",
+        "fomo_entries"
+      ],
+      "status": "MATCH",
+      "session_id": "d64b42ed-ef85-4ed7-87d2-67c538c0adb7"
+    },
+    {
+      "name": "Morgan Bell",
+      "ground_truth": "premature_exit",
+      "predicted": "premature_exit",
+      "all_ground_truth": [
+        "premature_exit"
+      ],
+      "all_predicted": [
+        "premature_exit",
+        "plan_non_adherence"
+      ],
+      "status": "MATCH",
+      "session_id": "77bee375-cb75-4e94-a2ff-1681da84d912"
+    },
+    {
+      "name": "Taylor Grant",
+      "ground_truth": "loss_running",
+      "predicted": "loss_running",
+      "all_ground_truth": [
+        "loss_running"
+      ],
+      "all_predicted": [
+        "loss_running",
+        "plan_non_adherence"
+      ],
+      "status": "MATCH",
+      "session_id": "483d8cdc-9845-4a2b-900d-fa71959a78e2"
+    },
+    {
+      "name": "Riley Stone",
+      "ground_truth": "session_tilt",
+      "predicted": "session_tilt",
+      "all_ground_truth": [
+        "session_tilt"
+      ],
+      "all_predicted": [
+        "session_tilt",
+        "plan_non_adherence",
+        "fomo_entries"
+      ],
+      "status": "MATCH",
+      "session_id": "f86490ed-8b70-4090-a595-a09ef25691fe"
+    },
+    {
+      "name": "Drew Patel",
+      "ground_truth": "time_of_day_bias",
+      "predicted": "time_of_day_bias",
+      "all_ground_truth": [
+        "time_of_day_bias"
+      ],
+      "all_predicted": [
+        "plan_non_adherence",
+        "time_of_day_bias"
+      ],
+      "status": "MATCH",
+      "session_id": "22f2b21f-d838-4e9e-93c5-c560c4f46fbe"
+    },
+    {
+      "name": "Quinn Torres",
+      "ground_truth": "position_sizing_inconsistency",
+      "predicted": "position_sizing_inconsistency",
+      "all_ground_truth": [
+        "position_sizing_inconsistency"
+      ],
+      "all_predicted": [
+        "position_sizing_inconsistency",
+        "plan_non_adherence",
+        "fomo_entries"
+      ],
+      "status": "MATCH",
+      "session_id": "92cfb202-0675-4883-9156-ba41949abde1"
+    },
+    {
+      "name": "Avery Chen",
+      "ground_truth": "none",
+      "predicted": "none",
+      "all_ground_truth": [
+        "none"
+      ],
+      "all_predicted": [
+        "none"
+      ],
+      "status": "MATCH",
+      "session_id": "3385003e-9b9a-4eb9-9a8a-7e5d5f83f051"
+    }
+  ]
+}

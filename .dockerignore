@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.git/
+.gitignore
+EVAL_REPORT.json
+nevup_memory.db
+vector_store.json
+scripts/nevup_memory.db
+data/nevup_memory.db
+data/vector_store.json

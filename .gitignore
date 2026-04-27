@@ -1,0 +1,11 @@
+venv/
+.venv/
+env/
+__pycache__/
+nevup_memory.db
+vector_store.json
+data/nevup_memory.db
+data/vector_store.json
+*.pyc
+env.*
+.env
