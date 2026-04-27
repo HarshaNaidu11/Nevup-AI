@@ -47,18 +47,29 @@ docker-compose up --build
 API examples
 
 - Get context for a trader (semantic session summaries):
-```bash
-curl http://localhost:8000/memory/<trader_id>/context
+```powershell
+curl http://localhost:8000/memory/f412f236-4edc-47a2-8f54-8763a6ed2ce8/context
 ```
 
 - Audit references (verifies trade IDs exist):
-```bash
-curl -X POST http://localhost:8000/audit -H 'Content-Type: application/json' -d '{"references":[{"id":"tr_101"},{"id":"tr_999"}]}'
+```powershell
+curl -X POST http://localhost:8000/audit `
+  -H "Content-Type: application/json" `
+  -d '{"references":[{"id":"0489b69e-a399-4277-a289-66239041b7c0"},{"id":"missing-trade-id"}]}'
 ```
 
-- Simulate a live trade and stream coaching (SSE):
-```bash
-curl -N -X POST http://localhost:8000/session/events -H 'Content-Type: application/json' -d '{"trader_id":"Alex","trade":{"id":"tr_9999","price":123}}'
+- Stream session coaching analysis (SSE):
+```powershell
+curl -N -X POST http://localhost:8000/session/events `
+  -H "Content-Type: application/json" `
+  -d '{"trader_id":"f412f236-4edc-47a2-8f54-8763a6ed2ce8","session_id":"57651b39-b4f9-496c-9afb-36535f841fb4"}'
+```
+
+- Stream trade-by-trade explanation for referenced evidence:
+```powershell
+curl -N -X POST http://localhost:8000/session/explain `
+  -H "Content-Type: application/json" `
+  -d '{"trader_id":"f412f236-4edc-47a2-8f54-8763a6ed2ce8","session_id":"57651b39-b4f9-496c-9afb-36535f841fb4"}'
 ```
 
 Notes
